@@ -1,4 +1,4 @@
-﻿name: CI/CD Pipeline - Calc API
+name: CI/CD Pipeline - Calc API
 
 on:
   pull_request:
@@ -8,7 +8,6 @@ on:
     tags: ['v*']
 
 jobs:
-  # GIAI ĐOẠN 1: Kiểm thử tự động (Chạy trên mọi PR, nhánh develop và tag)
   test:
     runs-on: ubuntu-latest
     steps:
@@ -25,7 +24,6 @@ jobs:
           pip install -r requirements.txt
           pytest -v
 
-  # GIAI ĐOẠN 2: Đóng gói Docker Image & Đẩy lên ghcr.io
   build-and-push:
     needs: test
     if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/tags/v'))
@@ -63,7 +61,6 @@ jobs:
           docker build -t "${{ steps.meta.outputs.image_uri }}" .
           docker push "${{ steps.meta.outputs.image_uri }}"
 
-  # GIAI ĐOẠN 3: Tự động triển khai lên môi trường Staging (khi merge vào develop)
   deploy-staging:
     needs: build-and-push
     if: github.ref == 'refs/heads/develop'
@@ -75,7 +72,6 @@ jobs:
           echo "Đang triển khai bản ${{ needs.build-and-push.outputs.image_uri }} lên máy chủ STAGING..."
           echo "Triển khai Staging thành công!"
 
-  # GIAI ĐOẠN 4: Chờ duyệt thủ công rồi triển khai Production (khi gắn tag v*)
   deploy-production:
     needs: build-and-push
     if: startsWith(github.ref, 'refs/tags/v')
